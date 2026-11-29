@@ -128,3 +128,10 @@ interval:
             }
             id(sgp_error_count) = 0;
           }
+
+# Relearn the gas baselines, for a unit redeployed to a new space; the baseline otherwise survives OTA
+api:
+  actions:
+    - action: sgp_reset_baseline
+      then:
+        - lambda: 'id(sgp41).reset_baseline();'

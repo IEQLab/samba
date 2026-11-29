@@ -43,7 +43,7 @@ components/             # Custom external ESPHome components (C++ and Python)
   sound_level_meter/    # I2S audio DSP for SPL measurement
   sd_file_server/       # HTTP service over the SD log + /settings and /action for the home app, digest auth (docs/home-sync.md)
   captive_portal/       # Local copy of ESPHome 2026.11.0 captive_portal plus WPA2-Enterprise fields; re-diff on every upgrade
-  sgp4x/                # Local copy of ESPHome 2026.11.0 sgp4x with setup retries; re-diff on every upgrade
+  sgp4x/                # Local copy of ESPHome 2026.11.0 sgp4x with setup retries and an OTA-proof VOC baseline; re-diff on every upgrade
 firmware/               # Compiled binaries, manifest.json for OTA
 secrets.yaml            # Credentials (gitignored)
 .claude/skills/bump.md   # /bump skill: version bump and release procedure
@@ -427,14 +427,21 @@ month.** The learned baseline *is* index 100 (`VOC_INDEX_OFFSET_DEFAULT`), and t
   baseline within a day; 720 h keeps it visible, at the cost of the anchoring above
 - A unit whose first 45 min was anomalous is recoverable by power-cycling it within ~3 h. The
   baseline reaches NVS only once `SHORTEST_BASELINE_STORE_INTERVAL` (10800 s of sampling) has
-  passed, so before that a reboot re-learns from scratch. After it, only a config change clears it
-- Every OTA and every ESPHome upgrade re-baselines the fleet, deliberately: the NVS key is
-  `fnv1a_hash_extend(App.get_config_version_hash(), serial_number)`, and `get_config_version_hash()`
-  hashes the whole config plus `ESPHOME_VERSION`, so a baseline is discarded when the config it was
-  learned under no longer matches. A fleet OTA re-anchors every unit to wherever it is sitting
+  passed, so before that a reboot re-learns from scratch. After it, use `sgp_reset_baseline`
+- The baseline survives OTA and ESPHome upgrades. Upstream keys the NVS record to
+  `App.get_config_version_hash()`, which hashes the whole config plus `ESPHOME_VERSION`, so every
+  release re-anchored every unit to whatever air it sat in at the Monday 04:00 UTC window, 14:00 or
+  15:00 in Sydney, and put a step in fleet VOC. `components/sgp4x` keys it to the serial number plus
+  the six VOC tuning values instead: the state is the mean and spread of the raw signal in that
+  space, and nothing in a firmware change makes it wrong. Changing `algorithm_tuning` still
+  discards it. Bump the `sgp4x_voc_baseline_v1` seed to discard it fleet-wide on purpose
+- Moving a unit is what invalidates a baseline, and no hash can see that. The `sgp_reset_baseline`
+  api action (`config/tvoc.yaml`) resets both algorithms and zeroes the NVS record; `samba deploy`
+  should call it whenever a unit goes into a new space
 - Restoring from NVS is not a restore of elapsed learning: `set_states` writes only mean and std,
   and sets `Uptime_Gamma` to `PERSISTENCE_UPTIME_GAMMA` (3 h), not the real elapsed time. This is
-  also why a baseline cannot be pre-learned under the calibration firmware and carried across
+  also why a baseline cannot be pre-learned under the calibration firmware and carried across.
+  The first boot on this keying finds no record and learns once from scratch
 
 ### Secrets
 

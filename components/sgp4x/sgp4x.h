@@ -74,6 +74,7 @@ class SGP4xComponent final : public PollingComponent,
   void take_sample();
   void dump_config() override;
   void set_store_baseline(bool store_baseline) { store_baseline_ = store_baseline; }
+  void reset_baseline();
   SUB_SENSOR(voc)
   SUB_SENSOR(nox)
   void set_voc_algorithm_tuning(uint16_t index_offset, uint16_t learning_time_offset_hours,

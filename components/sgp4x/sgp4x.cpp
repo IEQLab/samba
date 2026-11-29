@@ -1,7 +1,7 @@
-// Local copy of ESPHome 2026.11.0 components/sgp4x, changed only to retry the setup and self-test
+// Local copy of ESPHome 2026.11.0 components/sgp4x, changed to retry the setup and self-test
 // transactions instead of marking the component failed on the first lost one (samba CLAUDE.md,
-// "Losing transactions on bus_a"). Re-diff against upstream on every ESPHome upgrade, and drop
-// this copy once upstream retries.
+// "Losing transactions on bus_a"), and to keep the VOC baseline across OTA with an explicit
+// reset_baseline() (samba CLAUDE.md, "VOC baseline"). Re-diff against upstream on every ESPHome upgrade.
 
 #include "sgp4x.h"
 #include "esphome/core/application.h"
@@ -86,10 +86,15 @@ void SGP4xComponent::setup() {
     // Initialize storage timestamp
     this->seconds_since_last_store_ = 0;
 
-    // Hash with config hash, version, and serial number
-    // This ensures the baseline storage is cleared after OTA
-    // Serial numbers are unique to each sensor, so multiple sensors can be used without conflict
-    uint32_t hash = fnv1a_hash_extend(App.get_config_version_hash(), this->serial_number_);
+    // Keyed by serial number and the VOC tuning, not upstream's config hash: an OTA or ESPHome upgrade keeps the
+    // baseline, a tuning change discards it, and reset_baseline() clears it when a unit moves to a new space
+    uint32_t hash = fnv1a_hash_extend(fnv1a_hash("sgp4x_voc_baseline_v1"), this->serial_number_);
+    if (this->voc_tuning_params_.has_value()) {
+      const GasTuning &t = this->voc_tuning_params_.value();
+      for (uint16_t v : {t.index_offset, t.learning_time_offset_hours, t.learning_time_gain_hours,
+                         t.gating_max_duration_minutes, t.std_initial, t.gain_factor})
+        hash = fnv1a_hash_extend(hash, v);
+    }
     this->pref_ = global_preferences->make_preference<SGP4xBaselines>(hash, true);
 
     if (this->pref_.load(&this->voc_baselines_storage_)) {
@@ -264,6 +269,21 @@ void SGP4xComponent::measure_raw_() {
     this->status_clear_warning();
     this->update_gas_indices_();
   });
+}
+
+// Forget both learned baselines and relearn from the next sample, for a unit moved to a new space
+void SGP4xComponent::reset_baseline() {
+  this->voc_algorithm_.reset();  // keeps the tuning parameters
+  this->nox_algorithm_.reset();
+  this->samples_read_ = 0;  // withhold publishing through the blackout again
+  if (this->store_baseline_) {
+    this->seconds_since_last_store_ = 0;
+    // Zeros are not isnormal(), so setup() will not restore them
+    this->voc_baselines_storage_ = SGP4xBaselines{0.0f, 0.0f};
+    if (!this->pref_.save(&this->voc_baselines_storage_) || !global_preferences->sync())
+      ESP_LOGW(TAG, "Clearing stored VOC baseline failed");
+  }
+  ESP_LOGI(TAG, "Gas index baselines reset");
 }
 
 void SGP4xComponent::take_sample() {
