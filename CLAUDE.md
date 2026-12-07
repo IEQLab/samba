@@ -222,7 +222,7 @@ that updates `manifest.json` lands on `main`.
 
 ### OTA Updates
 
-Devices check `firmware/manifest.json` every Monday at 4am. If a new version is available and updates are enabled, the device applies it with random jitter (0-10 min) to avoid fleet-wide simultaneous updates.
+Devices check `firmware/manifest.json` every Monday at 04:00 UTC (14:00 AEST, 15:00 AEDT). If a new version is available and updates are enabled, the device applies it with random jitter (0-10 min) to avoid fleet-wide simultaneous updates.
 
 ## ESPHome Development Guide
 
