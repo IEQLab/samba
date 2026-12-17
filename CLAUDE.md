@@ -5,7 +5,7 @@
 SAMBA is an ESPHome-based firmware for indoor environmental quality (IEQ) monitoring, developed by the IEQ Lab at The University of Sydney. It runs on an ESP32 WROOM-32E (16MB flash) using the ESP-IDF framework (not Arduino). The device measures temperature, humidity, globe temperature, air speed, CO2, PM2.5, VOC/NOx, illuminance, and sound pressure level, logging data to InfluxDB, Home Assistant, and SD card.
 
 **Current version:** Check `samba.yaml` for the latest version.
-**Min ESPHome version:** 2026.11.0
+**Min ESPHome version:** 2026.12.1
 
 ## Repository Structure
 
@@ -42,8 +42,8 @@ components/             # Custom external ESPHome components (C++ and Python)
   influxdb/             # InfluxDB v2 HTTP upload with tags
   sound_level_meter/    # I2S audio DSP for SPL measurement
   sd_file_server/       # HTTP service over the SD log + /settings and /action for the home app, digest auth (docs/home-sync.md)
-  captive_portal/       # Local copy of ESPHome 2026.11.0 captive_portal plus WPA2-Enterprise fields; re-diff on every upgrade
-  sgp4x/                # Local copy of ESPHome 2026.11.0 sgp4x with setup retries and an OTA-proof VOC baseline; re-diff on every upgrade
+  captive_portal/       # Local copy of ESPHome 2026.12.1 captive_portal plus WPA2-Enterprise fields; re-diff on every upgrade
+  sgp4x/                # Local copy of ESPHome 2026.12.1 sgp4x with setup retries and an OTA-proof VOC baseline; re-diff on every upgrade
 firmware/               # Compiled binaries; manifest_v2.json (2.x OTA) and manifest.json (1.x units)
 secrets.yaml            # Credentials (gitignored)
 .claude/skills/bump.md   # /bump skill: version bump and release procedure
@@ -183,7 +183,7 @@ purple are retired. See the Status LED table in README.md.
 
 ### Prerequisites
 
-- ESPHome 2026.11.0+ installed
+- ESPHome 2026.12.1+ installed (2026.12.1 carries the web_server digest-auth fix the file server relies on)
 - `secrets.yaml` copied from `secrets.yaml.example` (InfluxDB host, port, org and bucket only)
 - USB-C cable for initial flash
 
