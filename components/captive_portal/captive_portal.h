@@ -1,5 +1,5 @@
 #pragma once
-// Local copy of ESPHome 2026.11.0 components/captive_portal, changed only to add WPA2-Enterprise (PEAP/TTLS with a
+// Local copy of ESPHome 2026.12.1 components/captive_portal, changed only to add WPA2-Enterprise (PEAP/TTLS with a
 // username and password) to the portal form. Re-diff against upstream on every ESPHome upgrade.
 #include "esphome/core/defines.h"
 #ifdef USE_CAPTIVE_PORTAL

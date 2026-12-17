@@ -95,7 +95,7 @@ private:
   gpio_num_t miso_pin_{GPIO_NUM_NC};
   gpio_num_t cs_pin_{GPIO_NUM_NC};
   
-  spi_host_device_t spi_host_{HSPI_HOST};
+  spi_host_device_t spi_host_{SPI2_HOST};  // HSPI on the ESP32; the HSPI_HOST alias is gone in ESP-IDF 6
   bool spi_initialized_{false};
 
   std::atomic<EraseState> erase_state_{EraseState::IDLE};

@@ -1,4 +1,4 @@
-// Local copy of ESPHome 2026.11.0 components/sgp4x, changed to retry the setup and self-test
+// Local copy of ESPHome 2026.12.1 components/sgp4x, changed to retry the setup and self-test
 // transactions instead of marking the component failed on the first lost one (samba CLAUDE.md,
 // "Losing transactions on bus_a"), and to keep the VOC baseline across OTA with an explicit
 // reset_baseline() (samba CLAUDE.md, "VOC baseline"). Re-diff against upstream on every ESPHome upgrade.

@@ -536,7 +536,7 @@ void SoundLevelMeterSensorMin::reset() {
 
 void SoundLevelMeterSensorPeak::process(std::vector<float> &buffer) {
   for (int i = 0; i < buffer.size(); i++) {
-    this->peak_ = std::max(this->peak_, abs(buffer[i]));
+    this->peak_ = std::max(this->peak_, std::fabs(buffer[i]));
     this->count_++;
     if (this->count_ == this->update_samples_) {
       if (this->peak_ <= 0) {

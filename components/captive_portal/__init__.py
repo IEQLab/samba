@@ -1,9 +1,9 @@
-# Local copy of ESPHome 2026.11.0 components/captive_portal, changed only to add WPA2-Enterprise to the portal
+# Local copy of ESPHome 2026.12.1 components/captive_portal, changed only to add WPA2-Enterprise to the portal
 # form (captive_portal.h). Re-diff against upstream on every ESPHome upgrade.
 import logging
 
 import esphome.codegen as cg
-from esphome.components import web_server_base, wifi
+from esphome.components import network, web_server_base, web_server_idf, wifi
 from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 from esphome.components.wifi import DOMAIN as WIFI_DOMAIN
 import esphome.config_validation as cv
@@ -35,6 +35,12 @@ DOMAIN = "captive_portal"
 captive_portal_ns = cg.esphome_ns.namespace("captive_portal")
 CaptivePortal = captive_portal_ns.class_("CaptivePortal", cg.Component)
 
+def _require_plain_http(config: ConfigType) -> ConfigType:
+    # Phones check for a captive portal over plain HTTP.
+    web_server_idf.require_plain_http(DOMAIN)
+    return config
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
@@ -46,6 +52,9 @@ CONFIG_SCHEMA = cv.All(
     ).extend(cv.COMPONENT_SCHEMA),
     # Enterprise support is ESP-IDF code
     cv.only_on([PLATFORM_ESP32]),
+    _require_plain_http,
+    # The captive portal's DNS server only handles IPv4 sockets.
+    network.require_ipv4(DOMAIN),
 )
 
 
