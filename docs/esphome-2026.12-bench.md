@@ -29,6 +29,10 @@ the NVS contents, as every field unit will.
 - [x] All 10 coefficients read back exactly on 2026.12.1; API key, OTA password and InfluxDB token fingerprints unchanged
 - [x] First sample (09:25): `HTTP 204` in 1986 ms, 15 fields, 419 bytes. Heap before the POST: free 144272, largest block 61440, against 118048 / 45056 on 2026.11 night 1
 - [x] SD: created `/F8B3B7C7C418_261217_2225.txt` (long filename on ESP-IDF 6 FatFs), header plus the first row
+- [x] Safe mode (10:15): the "Restart SAMBA (Safe Mode)" button put it in safe mode within ~20s (API 6053 closed, OTA 3232 open). An encrypted OTA of the same image in safe mode (`--no-verify --require-encryption --building wilkinson`) succeeded, and it booted normally with the coefficients and fingerprints intact
+- [x] Home-app sync with a pairing password works (checked by Tom; covers the digest-auth change)
+- Skipped: SD card removal and reinsertion. A card is very unlikely to be pulled from a running unit in the field
+- Deferred: SPL against a reference. Proper SPL calibration is planned separately, and it covers the esp-dsp change
 
 ## Soak
 
@@ -38,10 +42,9 @@ the NVS contents, as every field unit will.
 - [ ] `bus_a`: timeouts per minute and the longest run of losses, against night 1 of 2026.11 (13.8/min, longest run ~8s)
 - [ ] K30 and SGP4x failure and recovery counts in line with the 2026.11 night
 - [ ] SD: a new log with its long filename, one row per sample
-- [ ] SPL: no `ring buffer overrun`, and LAeq/LA90/LA10 track 2.0.1 (esp-dsp changed)
+- [ ] SPL: no `ring buffer overrun` (accuracy is left to the SPL calibration)
 - [ ] VOC/NOx up ~90s after boot, index sensible
 - [ ] Monday 04:00 UTC: the update check fires (ESP-IDF 6 has no libc timezone parser, so this proves `Etc/GMT` still resolves). With `manifest_v2.json` at 2.0.1 it should find nothing to install
-- [ ] Home-app sync with a pairing password (digest auth change)
 
 ## ADC (ADS1115 on the satellite board)
 
