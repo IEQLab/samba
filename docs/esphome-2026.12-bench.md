@@ -27,7 +27,8 @@ the NVS contents, as every field unit will.
 - [x] Test coefficients set on 2.0.1 and survived a 2.0.1 reboot: CO2 1.02/23, lux 6.7/1.5, Ta 1.04/-6.7, Tg 1.02/-3.1, K -6.5/-6.75
 - [x] OTA over an encrypted session, build verified, no rollback after 60s
 - [x] All 10 coefficients read back exactly on 2026.12.1; API key, OTA password and InfluxDB token fingerprints unchanged
-- [ ] First upload `HTTP 204`
+- [x] First sample (09:25): `HTTP 204` in 1986 ms, 15 fields, 419 bytes. Heap before the POST: free 144272, largest block 61440, against 118048 / 45056 on 2026.11 night 1
+- [x] SD: created `/F8B3B7C7C418_261217_2225.txt` (long filename on ESP-IDF 6 FatFs), header plus the first row
 
 ## Soak
 
