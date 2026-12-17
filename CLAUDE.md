@@ -48,6 +48,7 @@ firmware/               # Compiled binaries; manifest_v2.json (2.x OTA) and mani
 secrets.yaml            # Credentials (gitignored)
 .claude/skills/bump.md   # /bump skill: version bump and release procedure
 pcb/                    # Hardware PCB design files
+docs/upstream-watch.md  # Upstream ESPHome work that could replace a local component; check at each upgrade
 ```
 
 ## How It Works
@@ -131,10 +132,12 @@ restart, and both also require `sys_uptime > 3600`, which self-rate-limits to on
   There is no runtime bus reset: the ESP-IDF I2C driver already clears the bus and resets the
   peripheral after a timeout, before the next transaction (`i2c_master.c`, `s_i2c_hw_fsm_reset`).
   `config/adc.yaml` re-runs `setup()` whenever `is_failed()`, because upstream `ads1115` marks
-  itself failed for the whole boot on one bad transaction and then silently runs in continuous
-  mode, costing globe temperature and air speed until reboot. A flood of `Reading ADS1115 timed
-  out` is evidence the chip is **answering**: the spin loop only reaches that log while the
-  config-register read keeps succeeding, because a real bus fault exits it silently.
+  itself failed for the whole boot when its one setup write fails, costing globe temperature and
+  air speed until reboot. A flood of `Conversion timed out` (before 2026.12: `Reading ADS1115
+  timed out`) is evidence the chip is **answering**: the ready poll only reaches that log while
+  the config-register read keeps succeeding. Since 2026.12 (esphome#22399, #22895) a failed read
+  returns NaN; before, it fell through and published the previous conversion, often another
+  channel's, as a fresh read (docs/upstream-watch.md).
 - **System:** safe mode on boot crash, periodic SD card presence check.
 
 **Losing transactions on `bus_a` is structural, so tolerate a failed read rather than latch.**
