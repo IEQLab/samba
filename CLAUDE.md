@@ -44,7 +44,7 @@ components/             # Custom external ESPHome components (C++ and Python)
   sd_file_server/       # HTTP service over the SD log + /settings and /action for the home app, digest auth (docs/home-sync.md)
   captive_portal/       # Local copy of ESPHome 2026.11.0 captive_portal plus WPA2-Enterprise fields; re-diff on every upgrade
   sgp4x/                # Local copy of ESPHome 2026.11.0 sgp4x with setup retries and an OTA-proof VOC baseline; re-diff on every upgrade
-firmware/               # Compiled binaries, manifest.json for OTA
+firmware/               # Compiled binaries; manifest_v2.json (2.x OTA) and manifest.json (1.x units)
 secrets.yaml            # Credentials (gitignored)
 .claude/skills/bump.md   # /bump skill: version bump and release procedure
 pcb/                    # Hardware PCB design files
@@ -214,15 +214,16 @@ Use the `/bump` skill (`.claude/skills/bump.md`):
 /bump <version> "<summary>" [--tag] [--no-compile] [--dry-run]
 ```
 
-This compiles the firmware, copies the binary to `firmware/samba_v<version>.bin`, generates an MD5 hash, and updates `manifest.json` for OTA.
+This compiles the firmware, copies the binary to `firmware/samba_v<version>.bin`, generates an MD5 hash, and updates the manifest for the major version: `manifest_v2.json` for 2.x,
+`manifest.json` only for the 1.99.99 field units on `release/1.x` (see the skill's table).
 
-**`manifest.json` on `main` is the fleet OTA trigger** — devices poll it every 12h and apply
-updates Mondays at 04:00 UTC. Always validate a build on a physical unit before the commit
-that updates `manifest.json` lands on `main`.
+**`manifest_v2.json` on `main` is the 2.x fleet OTA trigger** (`config/ota.yaml:34`) — devices poll it
+every 12h and apply updates Mondays at 04:00 UTC. Always validate a build on a physical unit before
+the commit that updates either manifest lands on `main`.
 
 ### OTA Updates
 
-Devices check `firmware/manifest.json` every Monday at 04:00 UTC (14:00 AEST, 15:00 AEDT). If a new version is available and updates are enabled, the device applies it with random jitter (0-10 min) to avoid fleet-wide simultaneous updates.
+2.x devices check `firmware/manifest_v2.json` (1.x units: `firmware/manifest.json`) every Monday at 04:00 UTC (14:00 AEST, 15:00 AEDT). If a new version is available and updates are enabled, the device applies it with random jitter (0-10 min) to avoid fleet-wide simultaneous updates.
 
 ## ESPHome Development Guide
 
