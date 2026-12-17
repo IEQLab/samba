@@ -37,7 +37,7 @@ config/                 # Modular YAML configs (one per function/sensor)
   adc.yaml              # ADS1115 analog-to-digital converter
   spl.yaml              # ICS-43434 I2S microphone with DSP (LAeq, LA90, LA10 over 5min of 125ms blocks)
 components/             # Custom external ESPHome components (C++ and Python)
-  sd_spi_card/          # SPI SD card read/write/erase (FAT32, mount at /sd)
+  sd_spi_card/          # SPI SD card read/write/erase (FAT32, mount at /sd); upstream storage/filesystem may replace it (issue 29)
   senseair_i2c/         # K30/K33 CO2 sensor over I2C
   influxdb/             # InfluxDB v2 HTTP upload with tags
   sound_level_meter/    # I2S audio DSP for SPL measurement
@@ -48,7 +48,6 @@ firmware/               # Compiled binaries; manifest_v2.json (2.x OTA) and mani
 secrets.yaml            # Credentials (gitignored)
 .claude/skills/bump.md   # /bump skill: version bump and release procedure
 pcb/                    # Hardware PCB design files
-docs/upstream-watch.md  # Upstream ESPHome work that could replace a local component; check at each upgrade
 ```
 
 ## How It Works
@@ -137,7 +136,7 @@ restart, and both also require `sys_uptime > 3600`, which self-rate-limits to on
   timed out`) is evidence the chip is **answering**: the ready poll only reaches that log while
   the config-register read keeps succeeding. Since 2026.12 (esphome#22399, #22895) a failed read
   returns NaN; before, it fell through and published the previous conversion, often another
-  channel's, as a fresh read (docs/upstream-watch.md).
+  channel's, as a fresh read (docs/esphome-2026.12-bench.md, ADC).
 - **System:** safe mode on boot crash, periodic SD card presence check.
 
 **Losing transactions on `bus_a` is structural, so tolerate a failed read rather than latch.**
