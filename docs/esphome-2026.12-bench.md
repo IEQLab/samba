@@ -44,8 +44,8 @@ the NVS contents, as every field unit will.
 - [ ] SD: a new log with its long filename, one row per sample
 - [ ] SPL: no `ring buffer overrun` (accuracy is left to the SPL calibration)
 - [ ] VOC/NOx up ~90s after boot, index sensible
-- Monday 04:00 UTC update window: not tested. Its timing is known to work, and auto-update is off for the soak
-- [ ] VOC baseline in the new NVS format: after the soak (well past 3h, so it has been stored), restart and check the index carries on rather than relearning from 100
+- Monday 04:00 UTC (15:00 AEDT): auto-update is on, so the soak ends there with an install of whatever `manifest_v2.json` names
+- [ ] VOC baseline in the new NVS format, Monday morning before 15:00 (a downgrade to 2.0.1 resets it): restart and check the index carries on rather than relearning from 100
 
 ## ADC (ADS1115 on the satellite board)
 
@@ -138,9 +138,9 @@ be published), with no performance change to expect in the field.
 
 Bench unit C4:18 runs the rebased branch at 5fc3da3, built with `version: "2.0.2-soak"` (not committed)
 and OTA-flashed over encryption: `samba_5fc3da3_soak_ota.bin`, md5 25579acb1a1bb0cb1bcbb197f669c000,
-ESPHome 2026.12.1, built 2026-12-18 12:04:20. Automatic Updates is switched **off**, so the Monday
-window cannot replace it with 2.0.1 before it is evaluated. First upload `HTTP 204` at 14:51. Coefficients
+ESPHome 2026.12.1, built 2026-12-18 12:04:20. Automatic Updates is **on**: the soak runs until the
+Monday 15:00 AEDT window, which installs whatever `manifest_v2.json` names then (2.0.1, or 2.0.2 if it
+has been released by that time). First upload `HTTP 204` at 14:51. Coefficients
 are at firmware defaults. Tags, InfluxDB token, API key and OTA password are unchanged.
 
-Monday: evaluate from InfluxDB, do the VOC restart check, then switch Automatic Updates back on once the
-unit is on a release build.
+Monday morning: evaluate from InfluxDB or the SD card, and do the VOC restart check before 15:00.
