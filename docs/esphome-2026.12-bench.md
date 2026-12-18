@@ -119,3 +119,22 @@ over the air back to back.
 
 Pass: no regression. The rewrite is accepted for 2.0.2 on correctness grounds (no stale reads can
 be published), with no performance change to expect in the field.
+
+### Downgrade (rollback) test, 2026-12-18
+
+- 2.0.2 (2026.12.1) to the 2.0.1-based ADC build (2026.11.0) at 10:22: all 10 test coefficients
+  survived. None had been written under 2026.12, so all were still in the old format
+- On 2.0.2 at 11:19, CO2 offset set from 23 to 24, so it was written in the new format. At 11:56 the
+  unit was downgraded over the air to the release `firmware/samba_v2.0.1.bin` (md5 matches
+  `manifest_v2.json`). **CO2 offset came back as its default, 20.0. The nine coefficients not
+  rewritten survived.** This matches esphome#22127: values convert lazily on write, and a converted
+  value reads as missing on 2026.11
+- For the fleet: once 2.0.2 is out, any coefficient written by `samba deploy` or the UI is in the new
+  format. Never put a 2.0.1 binary back in `manifest_v2.json` after that, and recalibrate any unit
+  that is downgraded by hand
+
+## Bench unit left at 2026-12-18 ~12:00
+
+Release 2.0.1 (built 2026-11-20, ESPHome 2026.11.0), the same as the fleet and `manifest_v2.json`, so
+the Monday update finds nothing. All 10 coefficients back at firmware defaults (`samba info`:
+"firmware defaults"). Tags, InfluxDB token, API key and OTA password unchanged. Switches all on.
