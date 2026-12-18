@@ -44,7 +44,8 @@ the NVS contents, as every field unit will.
 - [ ] SD: a new log with its long filename, one row per sample
 - [ ] SPL: no `ring buffer overrun` (accuracy is left to the SPL calibration)
 - [ ] VOC/NOx up ~90s after boot, index sensible
-- [ ] Monday 04:00 UTC: the update check fires (ESP-IDF 6 has no libc timezone parser, so this proves `Etc/GMT` still resolves). With `manifest_v2.json` at 2.0.1 it should find nothing to install
+- Monday 04:00 UTC update window: not tested. Its timing is known to work, and auto-update is off for the soak
+- [ ] VOC baseline in the new NVS format: after the soak (well past 3h, so it has been stored), restart and check the index carries on rather than relearning from 100
 
 ## ADC (ADS1115 on the satellite board)
 
@@ -133,8 +134,13 @@ be published), with no performance change to expect in the field.
   format. Never put a 2.0.1 binary back in `manifest_v2.json` after that, and recalibrate any unit
   that is downgraded by hand
 
-## Bench unit left at 2026-12-18 ~12:00
+## Weekend soak, started 2026-12-18 14:46 AEDT
 
-Release 2.0.1 (built 2026-11-20, ESPHome 2026.11.0), the same as the fleet and `manifest_v2.json`, so
-the Monday update finds nothing. All 10 coefficients back at firmware defaults (`samba info`:
-"firmware defaults"). Tags, InfluxDB token, API key and OTA password unchanged. Switches all on.
+Bench unit C4:18 runs the rebased branch at 5fc3da3, built with `version: "2.0.2-soak"` (not committed)
+and OTA-flashed over encryption: `samba_5fc3da3_soak_ota.bin`, md5 25579acb1a1bb0cb1bcbb197f669c000,
+ESPHome 2026.12.1, built 2026-12-18 12:04:20. Automatic Updates is switched **off**, so the Monday
+window cannot replace it with 2.0.1 before it is evaluated. First upload `HTTP 204` at 14:51. Coefficients
+are at firmware defaults. Tags, InfluxDB token, API key and OTA password are unchanged.
+
+Monday: evaluate from InfluxDB, do the VOC restart check, then switch Automatic Updates back on once the
+unit is on a release build.
