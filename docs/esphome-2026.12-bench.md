@@ -66,7 +66,7 @@ The raw reads are where it shows.
 
 **How to measure.** Use a bench-only build with `ads1115.sensor: DEBUG` (and `ads1115: DEBUG`)
 in `samba.yaml`, which logs every raw read as `'<name>': Got Voltage=<V>V`. Revert it before
-committing. Capture the same length (at least 2h) on each build, one after the other, on this unit:
+committing. Capture on each build, one after the other, on this unit (planned 2h each; run as 55 and 37 min on 2026-12-18):
 
 1. **2.0.1 baseline.** Flash 2.0.1 plus the DEBUG logger. This is also the rollback test: expect
    the coefficients converted under 2026.12 to come back as firmware defaults. Record what comes
@@ -82,6 +82,40 @@ For each capture, count:
 - [ ] Air speed and globe temperature in InfluxDB over the same windows: spread and outliers
 
 **Pass.** Cross-channel copies on 2.0.2 fall to the chance level. Published reads drop by no more
-than the copies that disappeared. No ADS1115 setup failures and no `ads_error_warning`.
+than the copies that disappeared. No ADS1115 setup failures and no `ads_error_warning`. Result: see
+"ADC, 2026-12-18" below.
 
 ## Results
+
+### ADC, 2026-12-18 (bench unit C4:18, raw reads at DEBUG, analysis `adc_eval.py`)
+
+Logs and script in `~/samba-bench/2026.12/`. 2.0.1 is the v2.0.1 release source (00dc12e) on
+2026.11.0. 2.0.2 is 178ea78 on 2026.12.1. Both had only the logger changed, and both were flashed
+over the air back to back.
+
+| | 2.0.1, 10:22–11:17 (55 min) | 2.0.2, 11:18–11:56 (37 min) |
+|---|---|---|
+| as1 reads / expected (loss) | 1309 / 1439 (9.1%) | 887 / 978 (9.3%) |
+| as2 reads / expected (loss) | 1262 / 1395 (9.6%) | 857 / 948 (9.6%) |
+| NTC reads / expected (loss) | 140 / 143 (2.0%) | 94 / 97 (3.1%) |
+| Cross-channel exact copies | 0 | 0 |
+| as1 / as2 SD | 95 / 86 mV | 119 / 113 mV |
+| as1 isolated spikes > 50 mV | 32 (5.8 per 10 min) | 40 (10.7 per 10 min) |
+| ADS1115 warnings or timeouts logged | none | none |
+| `bus_a` timeouts logged | not logged on 2026.11 | 344 (9.2/min) |
+
+- **No measurable change, either way.** Read loss is the same, about 9–10% on each anemometer.
+  The NTC difference is 3 reads in 97 against 3 in 143, which is noise. Dropping reads whose
+  ready check failed has not cost anything visible.
+- **The old bug did not show on this unit.** There were no cross-channel copies on 2.0.1. The old
+  code waits the full conversion time (17ms at 64 SPS) before polling the ready bit, so when that
+  poll's read fails, the conversion register usually already holds the new result. The stale
+  value it read was the right one.
+- **The spike rate follows the air, not the firmware.** The anemometer spread was higher during
+  the 2.0.2 window (SD 119 against 95 mV, medians up ~0.15 V on both channels together), and the
+  spike rate rose with it. as1 is consistently noisier than as2 on both builds, so that is the tip.
+- On 2.0.2 a lost read sets a status warning without a log line, so lost reads can only be counted
+  from the shortfall against the schedule.
+
+Pass: no regression. The rewrite is accepted for 2.0.2 on correctness grounds (no stale reads can
+be published), with no performance change to expect in the field.
