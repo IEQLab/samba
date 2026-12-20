@@ -12,8 +12,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Pinned to samba.yaml's min_version so CI validates what the fleet is built with
-      - run: pip install esphome==2026.11.0
+          cache: pip
+          cache-dependency-path: samba.yaml
+      # The ESPHome version is read from samba.yaml's min_version, never pinned here, so an upgrade cannot leave CI behind
+      - name: Read ESPHome version from samba.yaml
+        id: ver
+        run: |
+          v=$(sed -nE 's/^[[:space:]]*min_version:[[:space:]]*"?([0-9]+\.[0-9]+\.[0-9]+)"?.*/\1/p' samba.yaml | head -n1)
+          if [ -z "$v" ]; then echo "::error file=samba.yaml::no min_version found in samba.yaml"; exit 1; fi
+          echo "ESPHome $v"
+          echo "esphome=$v" >> "$GITHUB_OUTPUT"
+      - run: pip install "esphome==${{ steps.ver.outputs.esphome }}"
       - run: cp secrets.yaml.example secrets.yaml
       # The dump goes to a file so a failure still prints why
       - run: esphome config samba.yaml > config.out || { cat config.out; exit 1; }
