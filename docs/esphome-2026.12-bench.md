@@ -144,3 +144,32 @@ has been released by that time). First upload `HTTP 204` at 14:51. Coefficients
 are at firmware defaults. Tags, InfluxDB token, API key and OTA password are unchanged.
 
 Monday morning: evaluate from InfluxDB or the SD card, and do the VOC restart check before 15:00.
+
+### Weekend soak result, 2026-12-21
+
+Evaluated from InfluxDB (`raw`, device `f8b3b7c7c418`), Fri 14:50 to Mon 15:05 AEDT on 2.0.2-soak:
+
+- Uptime continuous to 72.3 h: no reboot
+- 868 of 868 expected 5min samples, no gap over 7min; all 15 fields in every sample
+- Ranges plausible: Ta 23.2-24.9, RH 58-66, CO2 419-604, PM2.5 2.4-3.2, TVOC 41-343 (mean 64), NOx 1-2,
+  air speed 0.06-0.25, LAeq 41-74, WiFi 88-100
+- Monday window: restart between 15:05 and 15:15, then `samba info` showed release 2.0.1 / ESPHome 2026.11.0,
+  so the timer fired and the HTTPS download and OTA ran on ESP-IDF 6
+- Not evaluated from logs: `bus_a` timeout rate, heap, SPL overruns (no serial or API log over the weekend)
+
+### New NVS format reads back what it wrote, 2026-12-21
+
+The VOC restart check could not be done (the Monday update came first), so it was replaced by the same
+path on a coefficient: every value of 8 bytes or less, the 8-byte VOC baseline included, goes through it.
+
+The soak image was rebuilt from cd112f1 (CI-only change since 5fc3da3; same md5, 25579acb…) and OTA'd onto
+2.0.1. On boot, `CO2 offset [b]` read **24.0**: the value written under 2.0.2 on 2026-12-18 during the
+downgrade test, which 2.0.1 had read as 20.0. So the new-format record survived two OTAs and a weekend on
+2.0.1, and 2.0.2 reads it back. Set to 24, restarted (`Restart SAMBA`), read back 24.0: pass. Reset to 20.
+
+Consequence for downgrade-then-upgrade only: 2.0.1 neither sees nor deletes the new-format record, so on
+returning to 2.0.2 a unit gets the value last written under 2.0.2, not any written under 2.0.1 in between.
+The fleet never downgrades, so this matters only on the bench.
+
+Unit left on 2.0.2-soak, coefficients at firmware defaults, auto-update on. Next Monday window installs
+whatever `manifest_v2.json` names.
