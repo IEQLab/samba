@@ -1,14 +1,14 @@
 {
   "name": "SAMBA Indoor Environmental Monitor",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "builds": [
     {
       "chipFamily": "ESP32",
       "ota": {
-        "md5": "aaa8237ec61b1913681c807087897295",
-        "path": "https://raw.githubusercontent.com/IEQLab/samba/main/firmware/samba_v2.0.1.bin",
-        "release_url": "https://github.com/IEQLab/samba/releases/tag/v2.0.1",
-        "summary": "ESPHome 2026.11.0; InfluxDB upload no longer blocks the loop; K30 setup retries; WPA2-Enterprise in the captive portal; home app settings and actions"
+        "md5": "6c796d8eb4d692995a93abda438c35db",
+        "path": "https://raw.githubusercontent.com/IEQLab/samba/main/firmware/samba_v2.0.2.bin",
+        "release_url": "https://github.com/IEQLab/samba/releases/tag/v2.0.2",
+        "summary": "ESPHome 2026.12.1 (ESP-IDF 6.1.1), which fixes a web_server digest-auth check the SD file server relies on; SGP4x and captive portal rebased on it"
       }
     }
   ]

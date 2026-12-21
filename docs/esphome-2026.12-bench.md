@@ -173,3 +173,10 @@ The fleet never downgrades, so this matters only on the bench.
 
 Unit left on 2.0.2-soak, coefficients at firmware defaults, auto-update on. Next Monday window installs
 whatever `manifest_v2.json` names.
+
+### Release v2.0.2, 2026-12-21
+
+`firmware/samba_v2.0.2.bin` (md5 6c796d8eb4d692995a93abda438c35db, built 17:45:23 from the branch rebased on
+main 25eb3c0, tree identical to the soaked one) OTA'd to C4:18 and verified as 2.0.2 / ESPHome 2026.12.1.
+Safe-mode check: `Restart SAMBA (Safe Mode)`, API closed and OTA open, the same binary pushed encrypted
+with `--building wilkinson`, normal boot afterwards. Safe-mode audit and manifest gate pass.
