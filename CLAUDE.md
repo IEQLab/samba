@@ -1,5 +1,16 @@
 # CLAUDE.md — SAMBA Project Guide
 
+## Before you change anything
+
+- **This repository is public.** No client or participant names, unit locations, network details or credentials, in
+  files or in commit messages.
+- **Pushing a manifest to `main` updates every unit in the field.** Only the maintainer (Tom Parkinson) releases. Never
+  push, flash, bump the version or touch a manifest without asking.
+- **Other IEQ Lab repositories depend on this one**: on the InfluxDB fields and tags, entity names, api actions,
+  calibration defaults, `components/`, the home-sync contract and the update schedule. Lab members: read
+  `../lab_guide/docs/samba/contracts.md` before changing any of them. A new InfluxDB field must be in the lab's archive
+  before the firmware that sends it is released.
+
 ## Project Overview
 
 SAMBA is an ESPHome-based firmware for indoor environmental quality (IEQ) monitoring, developed by the IEQ Lab at The University of Sydney. It runs on an ESP32 WROOM-32E (16MB flash) using the ESP-IDF framework (not Arduino). The device measures temperature, humidity, globe temperature, air speed, CO2, PM2.5, VOC/NOx, illuminance, and sound pressure level, logging data to InfluxDB, Home Assistant, and SD card.
