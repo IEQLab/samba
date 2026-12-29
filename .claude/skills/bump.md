@@ -31,8 +31,16 @@ manifest on `main` every 12h and applying updates Mondays at 04:00 UTC (`days_of
 
 A unit installs whatever version its manifest names, **lower ones included**, so a manifest
 pointing at the other line's binary cross-flashes that whole fleet. Validate on a physical unit
-before the commit touching either manifest lands on `main`. To abort, revert that manifest on
-`main`. See docs/v2-release-plan.md §2–3.
+before the commit touching either manifest lands on `main`. See docs/v2-release-plan.md §2–3.
+
+**To stop a bad release:**
+
+- **Before any unit has installed it** (that is, before the next Monday 04:00 UTC), revert the manifest
+  on `main`, and check that the raw file on GitHub shows the old version.
+- **Once any unit has installed it, never point the manifest back at an older version.** Release a fixed,
+  higher version instead. Units that updated would downgrade the next Monday, and going from 2.0.2 or
+  later to 2.0.1 or earlier silently returns every coefficient written since the update to its firmware
+  default (docs/esphome-2026.12-bench.md, *Downgrade (rollback) test*).
 
 ## Steps
 

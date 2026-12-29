@@ -16,13 +16,13 @@ is the lab guide page *SAMBA in Human Research* (`lab_guide/docs/operations/samb
 
 | Item | Value | Evidence |
 |---|---|---|
-| Firmware | 2.0.1, the version the 2.x fleet updates to | `samba.yaml:15`; `firmware/manifest_v2.json:3` |
-| Framework | ESPHome 2026.11.0 minimum, ESP-IDF | `samba.yaml:12`; `CLAUDE.md:5,8` |
+| Firmware | 2.0.2, the version the 2.x fleet updates to | `samba.yaml:15`; `firmware/manifest_v2.json:3` |
+| Framework | ESPHome 2026.12.1 minimum, ESP-IDF | `samba.yaml:12`; `CLAUDE.md:5,8` |
 | Hardware | "SAMBA v2": ESP32-WROOM-32E (16 MB flash, no PSRAM), a main board and a remote board joined by an RJ45 lead | `README.md:3`; `CLAUDE.md:5`; `README.md:74-81`; `pcb/main`, `pcb/remote` |
 | PCB revision | Not recorded in the repo | UNKNOWN (section 11) |
 
-`main` carries unreleased commits after 2.0.1 (for example a44fc02, the VOC baseline). None of
-them touches sound, storage or transmission.
+The line numbers cited below are those of 2.0.1. Version 2.0.2 updated ESPHome and changed how the VOC
+baseline is kept.
 
 ## 2. What is measured and what is stored per sample
 
@@ -148,10 +148,12 @@ All audio memory is volatile RAM. Nothing about sound persists across a power cy
   ("No Home Assistant, no InfluxDB, no cloud", `docs/home-sync.md:9`). The Android build disables
   OS backup (`android:allowBackup="false"`, samba_home `android/app/src/main/AndroidManifest.xml:22`)
   and strips ML Kit's usage reporting to Google (samba_home `docs/home-sync.md`, A4 notes).
-  The iOS code does not exclude its store from iCloud or device backup.
+  The iOS code does not exclude its store from iCloud or device backup, so on an iPhone the readings
+  are included in the owner's own backups.
 - Distribution: currently iOS by TestFlight, Android by Play internal testing (samba_home
-  `docs/home-sync.md`, section 6). The app is to be published to the App Store and Google Play,
-  so participants install it like any other app, with no tester invitation.
+  `docs/home-sync.md`, section 6). The planned release is an unlisted App Store page, reached only by
+  a link, and a Google Play closed test that participants join through a Google Group and an opt-in
+  link (samba_home `docs/app-store/listing.md`, `docs/play-store/listing.md`).
 
 ### 4.5 Housekeeping traffic (no measurements)
 
@@ -173,8 +175,6 @@ All audio memory is volatile RAM. Nothing about sound persists across a power cy
 - **Tags can be study IDs.** Each is free text, 1 to 24 characters of `[A-Za-z0-9_-]`, sanitised
   on the device (`config/tags.yaml:9-18,75-93`). Use lowercase tags. Use a study code for `building`
   (e.g. `slp014`), and a room code for `zone` (e.g. `bed1`).
-- **Do not follow the home-sync example.** `docs/home-sync.md:225` says "Building becomes the
-  household name". For research participants use a study ID.
 - Keep the ID-to-person key in the study's own secure storage, never in device tags or
   deployment records.
 - The device name is `samba-<MAC suffix>` (`samba.yaml:8-11`) and cannot be set per unit.

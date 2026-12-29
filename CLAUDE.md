@@ -221,7 +221,8 @@ This compiles the firmware, copies the binary to `firmware/samba_v<version>.bin`
 
 **`manifest_v2.json` on `main` is the 2.x fleet OTA trigger** (`config/ota.yaml:34`) — devices poll it
 every 12h and apply updates Mondays at 04:00 UTC. Always validate a build on a physical unit before
-the commit that updates either manifest lands on `main`.
+the commit that updates either manifest lands on `main`. Never point a manifest back at an older version
+once units have installed the newer one: a downgrade across 2.0.2 resets calibration (see the skill).
 
 ### OTA Updates
 
@@ -439,8 +440,8 @@ month.** The learned baseline *is* index 100 (`VOC_INDEX_OFFSET_DEFAULT`), and t
   space, and nothing in a firmware change makes it wrong. Changing `algorithm_tuning` still
   discards it. Bump the `sgp4x_voc_baseline_v1` seed to discard it fleet-wide on purpose
 - Moving a unit is what invalidates a baseline, and no hash can see that. The `sgp_reset_baseline`
-  api action (`config/tvoc.yaml`) resets both algorithms and zeroes the NVS record; `samba deploy`
-  should call it whenever a unit goes into a new space
+  api action (`config/tvoc.yaml`) resets both algorithms and zeroes the NVS record. Call it whenever
+  a unit goes into a new space: `samba deploy` does not do it yet
 - Restoring from NVS is not a restore of elapsed learning: `set_states` writes only mean and std,
   and sets `Uptime_Gamma` to `PERSISTENCE_UPTIME_GAMMA` (3 h), not the real elapsed time. This is
   also why a baseline cannot be pre-learned under the calibration firmware and carried across.

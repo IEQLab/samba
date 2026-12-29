@@ -118,7 +118,8 @@ a conforming writer is byte-exact:
 | `co2` | carbon dioxide | ppm | `%.0f` |
 | `lux` | illuminance | lux | `%.0f` |
 | `pm25` | PM2.5 | µg/m³ | `%.1f` |
-| `tvoc`, `nox` | VOC and NOx index | index | `%.0f` |
+| `tvoc` | TVOC, converted from the VOC index | ppb | `%.0f` |
+| `nox` | NOx index | index | `%.0f` |
 | `laeq`, `la90`, `la10` | sound pressure level | dB(A) | `%.1f` |
 
 - Timestamps are UTC from the DS1307, second resolution, one row per 5 minutes. About 85 bytes
@@ -222,7 +223,8 @@ half-wiring check in CLAUDE.md still runs as part of `/bump`.
 
 ### Provisioning, in the lab before shipping
 
-1. **Calibrate and tag as usual.** Building becomes the household name, level and zone the room.
+1. **Calibrate and tag as usual.** Building is a study code (for example `slp014`), never the household's
+   name or address; level and zone are the room.
    `samba deploy` is unchanged.
 2. **Set the file server password.** New `samba` CLI command, about 40 lines beside the token and
    OTA commands: `samba home password <host> [--generate]`. It calls the action and confirms the
