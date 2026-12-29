@@ -204,8 +204,7 @@ exclusions, the gate and the numbers are in samba_calibration `docs/calibration.
    with encryption required completed (`Encrypted connection established`) and the unit came
    back in normal mode on the new build with key, token, OTA password and tags unchanged.
    `min_version` is 2026.9.1 so no build can regress it.
-   *First run, 2026-09-24, ESPHome 2026.9.0* (`docs/v2-bench-checklist.md`, on
-   F8:B3:B7:C7:D0:6C): the safe-mode boot survived over
+   *First run, 2026-09-24, ESPHome 2026.9.0* (on F8:B3:B7:C7:D0:6C): the safe-mode boot survived over
    60 s, and `samba flash ota` crashed it at the handshake with `LoadProhibited`, `EXCVADDR
    0x00000048` (the field offset; the desk reading said 0x4c), in `NoiseContext::has_psk()`
    inlined into `handle_handshake_` (`ota_esphome.cpp:310`). It rebooted into normal firmware.

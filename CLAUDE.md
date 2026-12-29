@@ -2,8 +2,9 @@
 
 ## Before you change anything
 
-- **This repository is public.** No client or participant names, unit locations, network details or credentials, in
-  files or in commit messages.
+- **This repository is public.** No client or participant names, unit locations, network details, credentials or
+  credential fingerprints, in files or in commit messages. Bench notes that name units go in the lab's private
+  `samba_calibration`, `docs/firmware-bench/`.
 - **Pushing a manifest to `main` updates every unit in the field.** Only the maintainer (Tom Parkinson) releases. Never
   push, flash, bump the version or touch a manifest without asking.
 - **Other IEQ Lab repositories depend on this one**: on the InfluxDB fields and tags, entity names, api actions,
@@ -147,7 +148,7 @@ restart, and both also require `sys_uptime > 3600`, which self-rate-limits to on
   timed out`) is evidence the chip is **answering**: the ready poll only reaches that log while
   the config-register read keeps succeeding. Since 2026.12 (esphome#22399, #22895) a failed read
   returns NaN; before, it fell through and published the previous conversion, often another
-  channel's, as a fresh read (docs/esphome-2026.12-bench.md, ADC).
+  channel's, as a fresh read.
 - **System:** safe mode on boot crash, periodic SD card presence check.
 
 **Losing transactions on `bus_a` is structural, so tolerate a failed read rather than latch.**

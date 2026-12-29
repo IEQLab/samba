@@ -40,7 +40,8 @@ before the commit touching either manifest lands on `main`. See docs/v2-release-
 - **Once any unit has installed it, never point the manifest back at an older version.** Release a fixed,
   higher version instead. Units that updated would downgrade the next Monday, and going from 2.0.2 or
   later to 2.0.1 or earlier silently returns every coefficient written since the update to its firmware
-  default (docs/esphome-2026.12-bench.md, *Downgrade (rollback) test*).
+  default. Tested on a bench unit on 2026-12-18: ESPHome 2026.12 stores a value of 8 bytes or less in a new
+  format the next time it is written (esphome#22127), and older versions read it as missing.
 
 ## Steps
 
